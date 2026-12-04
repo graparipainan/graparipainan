@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#6366f1">
+<title>GraPARI Painan — Portal Aplikasi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sidebar-w: 250px;
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --bg-sidebar: #0f172a;
+    --text-sidebar: #cbd5e1;
+    --border-sidebar: rgba(255,255,255,0.08);
+    --bg-main: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg-main); }
+
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: 72px;
+    max-width: 400px;
+    background: var(--bg-sidebar);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 1000;
+    position: relative;
+    transition: width 0.22s ease, transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 4px 0 24px rgba(15,23,42,0.18);
+  }
+  .sidebar.resizing {
+    transition: none !important;
+    user-select: none;
+  }
+
+  /* GARIS TARIK / GESER LEBAR SIDEBAR */
+  .resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 7px;
+    height: 100%;
+    cursor: ew-resize;
+    z-index: 1100;
+    background: transparent;
+    transition: background 0.15s;
+  }
+  .resize-handle:hover, .sidebar.resizing .resize-handle {
+    background: rgba(99, 102, 241, 0.65);
+  }
+
+  /* MODE LIPAT (MINI / ICON-ONLY) */
+  .sidebar.collapsed {
+    width: 72px !important;
+  }
+  .sidebar.collapsed .brand-text-wrap,
+  .sidebar.collapsed .menu-section-label,
+  .sidebar.collapsed .menu-text,
+  .sidebar.collapsed .drag-grip,
+  .sidebar.collapsed .sidebar-footer-text {
+    display: none;
+  }
+  .sidebar.collapsed .sidebar-brand {
+    padding: 1.15rem 0.75rem;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .sidebar.collapsed .menu-item {
+    justify-content: center;
+    padding: 0.8rem 0.5rem;
+  }
+
+  .sidebar-brand {
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid var(--border-sidebar);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .brand-left { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 0.75rem; flex-shrink: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.05rem; color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+  }
+  .brand-text-wrap { min-width: 0; }
+  .brand-title { font-size: 0.94rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 0.69rem; color: #94a3b8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .btn-collapse {
+    background: rgba(255,255,255,0.08);
+    border: none; color: #cbd5e1;
+    width: 30px; height: 30px; border-radius: 0.5rem;
+    cursor: pointer; font-size: 0.85rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-collapse:hover { background: rgba(255,255,255,0.16); color: white; }
+
+  .btn-close-sidebar {
+    display: none;
+    background: rgba(255,255,255,0.08);
+    border: none; color: #cbd5e1;
+    width: 32px; height: 32px; border-radius: 0.5rem;
+    cursor: pointer; font-size: 0.95rem;
+  }
+
+  .sidebar-menu {
+    padding: 1rem 0.75rem;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .menu-section-label {
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: #64748b; padding: 0 0.55rem 0.6rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .menu-item {
+    width: 100%;
+    padding: 0.78rem 0.85rem;
+    margin-bottom: 0.38rem;
+    border: 1px solid transparent;
+    border-radius: 0.8rem;
+    background: transparent;
+    color: var(--text-sidebar);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+  }
+  .menu-item-left {
+    display: flex; align-items: center; gap: 0.7rem; min-width: 0;
+  }
+  .menu-item-left i { width: 18px; text-align: center; font-size: 0.95rem; flex-shrink: 0; }
+  .menu-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drag-grip {
+    color: #475569; font-size: 0.75rem; cursor: grab; opacity: 0.6; flex-shrink: 0;
+  }
+  .menu-item:hover .drag-grip { opacity: 1; color: #94a3b8; }
+  .menu-item:hover { background: rgba(255,255,255,0.07); color: white; }
+  .menu-item.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 14px rgba(99,102,241,0.38);
+  }
+  .menu-item.active .drag-grip { color: rgba(255,255,255,0.75); }
+  .menu-item.dragging { opacity: 0.45; border-style: dashed; border-color: #818cf8; }
+  .menu-item.drag-over { border-top: 2px solid #38bdf8; }
+
+  .sidebar-footer {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--border-sidebar);
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+
+  .content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 0;
+    position: relative;
+  }
+
+  .mobile-topbar {
+    display: none;
+    height: 52px;
+    background: #0f172a;
+    color: white;
+    padding: 0 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-hamburger {
+    background: rgba(255,255,255,0.1);
+    border: none; color: white;
+    width: 36px; height: 36px; border-radius: 0.6rem;
+    font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mobile-active-title { font-size: 0.88rem; font-weight: 700; }
+
+  .frame-container {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-main);
+  }
+  iframe.app-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    position: absolute;
+    inset: 0;
+  }
+  iframe.app-frame.hidden-frame {
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  iframe.app-frame.active-frame {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 5;
+  }
+
+  .iframe-shield {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    cursor: ew-resize;
+  }
+  .iframe-shield.active { display: block; }
+
+  .frame-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(248,250,252,0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    z-index: 20;
+    transition: opacity 0.2s;
+  }
+  .frame-loader.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 30px; height: 30px;
+    border: 3px solid #e2e8f0;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(2px);
+    z-index: 900;
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      width: 250px !important;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .btn-collapse, .resize-handle { display: none; }
+    .btn-close-sidebar { display: flex; align-items: center; justify-content: center; }
+    .mobile-topbar { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<div class="iframe-shield" id="iframeShield"></div>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="resize-handle" id="resizeHandle" title="Tarik untuk menggeser lebar sidebar"></div>
+
+    <div style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <div class="sidebar-brand">
+        <div class="brand-left">
+          <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+          <div class="brand-text-wrap">
+            <div class="brand-title">GraPARI Painan</div>
+            <div class="brand-sub">Operational Suite</div>
+          </div>
+        </div>
+        <button class="btn-collapse" id="btnCollapse" onclick="toggleCollapseSidebar()" title="Lipat / Perluas Sidebar">
+          <i class="fas fa-chevron-left" id="collapseIcon"></i>
+        </button>
+        <button class="btn-close-sidebar" onclick="toggleSidebar(false)">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-section-label">
+          <span>Menu Utama</span>
+          <span style="font-size:0.6rem;opacity:0.75" title="Tarik menu untuk ubah urutan">Geser ↕</span>
+        </div>
+        <div id="menuListContainer"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;justify-content:center;gap:0.4rem">
+        <i class="fas fa-arrows-alt-h" style="color:#6366f1"></i>
+        <span class="sidebar-footer-text">Tarik tepi kanan / geser urutan menu</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="mobile-topbar">
+      <button class="btn-hamburger" onclick="toggleSidebar(true)">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="mobile-active-title" id="mobileTitle">Order Manager</div>
+      <div style="width:36px"></div>
+    </div>
+
+    <div class="frame-container">
+      <div class="frame-loader" id="frameLoader">
+        <div class="spinner"></div>
+        <div style="font-size:0.8rem;font-weight:600;color:#475569" id="loaderText">Memuat Order Manager...</div>
+      </div>
+
+      <iframe class="app-frame active-frame" id="frame-order" onload="onFrameLoaded('order')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-tnpsmobile" onload="onFrameLoaded('tnpsmobile')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-tnpsfix" onload="onFrameLoaded('tnpsfix')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-indihome" onload="onFrameLoaded('indihome')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-halo" onload="onFrameLoaded('halo')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-fcr" onload="onFrameLoaded('fcr')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-inslamobile" onload="onFrameLoaded('inslamobile')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-visit" onload="onFrameLoaded('visit')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-shifting" onload="onFrameLoaded('shifting')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-settings" onload="onFrameLoaded('settings')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-dailyreport" onload="onFrameLoaded('dailyreport')"></iframe>
+      <iframe class="app-frame hidden-frame" id="frame-setoran" onload="onFrameLoaded('setoran')"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE_EXEC_URL = "https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec";
+
+const DEFAULT_MENUS = [
+  { key: 'order', title: 'Order Manager', icon: 'fas fa-list-check' },
+  { key: 'tnpsmobile', title: 'tNPS Mobile', icon: 'fas fa-chart-pie' },
+  { key: 'tnpsfix', title: 'tNPS Fixed', icon: 'fas fa-broadcast-tower' },
+  { key: 'indihome', title: 'Indihome Order', icon: 'fas fa-wifi' },
+  { key: 'halo', title: 'PSB Halo', icon: 'fas fa-sim-card' },
+  { key: 'fcr', title: 'FCR Mobile', icon: 'fas fa-headset' },
+  { key: 'inslamobile', title: 'InSLA Mobile', icon: 'fas fa-mobile-alt' },
+  { key: 'visit', title: 'Visit Monitor', icon: 'fas fa-walking' },
+  { key: 'shifting', title: 'Shift to Self-Care', icon: 'fas fa-robot' },
+  { key: 'settings', title: 'Pengaturan CS', icon: 'fas fa-sliders-h' },
+  { key: 'dailyreport', title: 'Daily Report', icon: 'fas fa-table' },
+  { key: 'setoran', title: 'Setoran', icon: 'fas fa-money-check-alt' }
+];
+
+const MODULE_URLS = {
+  order: BASE_EXEC_URL + "?page=order",
+  tnpsmobile: BASE_EXEC_URL + "?page=tnpsmobile",
+  tnpsfix: BASE_EXEC_URL + "?page=tnpsfix",
+  indihome: BASE_EXEC_URL + "?page=indihome",
+  halo: BASE_EXEC_URL + "?page=halo",
+  fcr: BASE_EXEC_URL + "?page=fcr",
+  inslamobile: BASE_EXEC_URL + "?page=insla_mobile",
+  visit: BASE_EXEC_URL + "?page=visit",
+  shifting: BASE_EXEC_URL + "?page=shifting",
+  settings: BASE_EXEC_URL + "?page=settings",
+  dailyreport: BASE_EXEC_URL + "?page=dailyreport",
+  setoran: BASE_EXEC_URL + "?page=setoran"
+};
+
+const loadedFlags = {
+  order: false,
+  tnpsmobile: false,
+  tnpsfix: false,
+  indihome: false,
+  halo: false,
+  fcr: false,
+  inslamobile: false,
+  visit: false,
+  shifting: false,
+  settings: false,
+  dailyreport: false,
+  setoran: false
+};
+let activeKey = 'order';
+let menuItems = [];
+
+function loadPreferences() {
+  try {
+    const savedOrder = JSON.parse(localStorage.getItem('grapari_menu_order_v1') || '[]');
+    if (Array.isArray(savedOrder) && savedOrder.length > 0) {
+      const map = new Map(DEFAULT_MENUS.map(m => [m.key, m]));
+      savedOrder.forEach(k => {
+        if (map.has(k)) {
+          menuItems.push(map.get(k));
+          map.delete(k);
+        }
+      });
+      map.forEach(v => menuItems.push(v));
+    } else {
+      menuItems = [...DEFAULT_MENUS];
+    }
+
+    const savedWidth = localStorage.getItem('grapari_sidebar_width_v1');
+    if (savedWidth) {
+      document.documentElement.style.setProperty('--sidebar-w', savedWidth + 'px');
+    }
+
+    const isCollapsed = localStorage.getItem('grapari_sidebar_collapsed_v1') === '1';
+    if (isCollapsed) {
+      document.getElementById('sidebar').classList.add('collapsed');
+      document.getElementById('collapseIcon').className = 'fas fa-chevron-right';
+    }
+  } catch (e) {
+    menuItems = [...DEFAULT_MENUS];
+  }
+}
+
+let draggedKey = null;
+
+function renderMenus() {
+  const container = document.getElementById('menuListContainer');
+  container.innerHTML = '';
+
+  menuItems.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'menu-item' + (item.key === activeKey ? ' active' : '');
+    btn.id = 'menu-' + item.key;
+    btn.title = item.title;
+    btn.draggable = true;
+
+    btn.innerHTML = `
+      <div class="menu-item-left">
+        <i class="${item.icon}"></i>
+        <span class="menu-text">${item.title}</span>
+      </div>
+      <i class="fas fa-grip-vertical drag-grip" title="Geser untuk ubah posisi"></i>
+    `;
+
+    btn.onclick = () => switchModule(item.key, item.title);
+
+    btn.addEventListener('dragstart', (e) => {
+      draggedKey = item.key;
+      btn.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    btn.addEventListener('dragend', () => {
+      btn.classList.remove('dragging');
+      document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('drag-over'));
+    });
+
+    btn.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (draggedKey && draggedKey !== item.key) {
+        btn.classList.add('drag-over');
+      }
+    });
+
+    btn.addEventListener('dragleave', () => {
+      btn.classList.remove('drag-over');
+    });
+
+    btn.addEventListener('drop', (e) => {
+      e.preventDefault();
+      btn.classList.remove('drag-over');
+      if (!draggedKey || draggedKey === item.key) return;
+
+      const fromIdx = menuItems.findIndex(m => m.key === draggedKey);
+      const toIdx = menuItems.findIndex(m => m.key === item.key);
+      if (fromIdx > -1 && toIdx > -1) {
+        const [moved] = menuItems.splice(fromIdx, 1);
+        menuItems.splice(toIdx, 0, moved);
+        localStorage.setItem('grapari_menu_order_v1', JSON.stringify(menuItems.map(m => m.key)));
+        renderMenus();
+      }
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+function initResizeHandle() {
+  const sidebar = document.getElementById('sidebar');
+  const handle = document.getElementById('resizeHandle');
+  const shield = document.getElementById('iframeShield');
+  let isResizing = false;
+
+  handle.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isResizing = true;
+    sidebar.classList.remove('collapsed');
+    sidebar.classList.add('resizing');
+    shield.classList.add('active');
+    document.getElementById('collapseIcon').className = 'fas fa-chevron-left';
+    localStorage.setItem('grapari_sidebar_collapsed_v1', '0');
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    let newW = Math.min(Math.max(e.clientX, 170), 380);
+    document.documentElement.style.setProperty('--sidebar-w', newW + 'px');
+    localStorage.setItem('grapari_sidebar_width_v1', newW);
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isResizing) return;
+    isResizing = false;
+    sidebar.classList.remove('resizing');
+    shield.classList.remove('active');
+  });
+}
+
+function toggleCollapseSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const icon = document.getElementById('collapseIcon');
+  const collapsed = sidebar.classList.toggle('collapsed');
+  icon.className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
+  localStorage.setItem('grapari_sidebar_collapsed_v1', collapsed ? '1' : '0');
+}
+
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('backdrop').classList.toggle('show', open);
+}
+
+function onFrameLoaded(key) {
+  loadedFlags[key] = true;
+  if (activeKey === key) {
+    var loader = document.getElementById('frameLoader');
+    if (loader) loader.classList.add('hidden');
+  }
+}
+
+function switchModule(key, title) {
+  activeKey = key;
+
+  document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+  const activeBtn = document.getElementById('menu-' + key);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  document.getElementById('mobileTitle').textContent = title;
+
+  Object.keys(MODULE_URLS).forEach(k => {
+    const f = document.getElementById('frame-' + k);
+    if (!f) return;
+    if (k === key) {
+      f.classList.remove('hidden-frame');
+      f.classList.add('active-frame');
+    } else {
+      f.classList.remove('active-frame');
+      f.classList.add('hidden-frame');
+    }
+  });
+
+  const targetFrame = document.getElementById('frame-' + key);
+  if (targetFrame && !targetFrame.src) {
+    document.getElementById('loaderText').textContent = 'Memuat ' + title + '...';
+    document.getElementById('frameLoader').classList.remove('hidden');
+    targetFrame.src = MODULE_URLS[key];
+  } else if (loadedFlags[key]) {
+    document.getElementById('frameLoader').classList.add('hidden');
+  }
+
+  toggleSidebar(false);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  loadPreferences();
+  renderMenus();
+  initResizeHandle();
+  const firstMenu = menuItems[0] || DEFAULT_MENUS[0];
+  switchModule(firstMenu.key, firstMenu.title);
+});
+</script>
+</body>
+</html>
