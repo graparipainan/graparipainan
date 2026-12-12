@@ -5,8 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GraPARI Painan — Portal Aplikasi</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
+    .gp-secret-fab {
+      position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px; text-decoration: none;
+      background: linear-gradient(135deg, #e50914, #991b1b); color: #ffffff;
+      font-size: 12.5px; font-weight: 800; letter-spacing: .2px;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 10px 26px rgba(15,23,42,.45);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .gp-secret-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(229,9,20,.45); }
+    .gp-secret-fab svg { width: 14px; height: 14px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -15,5 +27,9 @@
     allow="clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
+  <a class="gp-secret-fab" href="https://graparipainan.github.io/graparipainansecret/?forceLogin=1" target="_blank" rel="noopener noreferrer" title="Buka Portal Review & Best CS (Wajib Login)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span>Review Performance &amp; Best CS</span>
+  </a>
 </body>
 </html>
