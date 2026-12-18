@@ -2,18 +2,103 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
   <title>GraPARI Painan — Portal Aplikasi</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    html, body { width: 100%; height: 100%; background: #0f172a; color: #f8fafc; }
+
+    /* Desktop: tetap fullscreen iframe seperti biasa */
+    #desktopWrap { width: 100%; height: 100%; overflow: hidden; }
+    #desktopWrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    /* Mobile: menu native tanpa iframe berlapis (anti blank putih) */
+    #mobileWrap { display: none; min-height: 100dvh; padding: 16px 14px 36px; background: #0f172a; }
+    .m-head { display: flex; align-items: center; gap: 12px; padding: 6px 2px 16px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 16px; }
+    .m-logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #e11d48, #6366f1); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0; }
+    .m-head h1 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .m-head p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .m-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin: 16px 0 8px 2px; }
+    .m-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .m-card { display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-radius: 12px; background: #1e293b; border: 1px solid rgba(255,255,255,.08); color: #f8fafc; text-decoration: none; font-size: 13px; font-weight: 600; transition: transform .12s, background .12s; }
+    .m-card:active { transform: scale(.97); background: #334155; }
+    .m-card i { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; background: rgba(99,102,241,.2); color: #a5b4fc; }
+    .m-card.hero { grid-column: span 2; background: linear-gradient(135deg, #1e1b4b, #312e81); border-color: rgba(129,140,248,.4); }
+    .m-card.hero i { background: rgba(255,255,255,.15); color: #fff; }
+    .m-card.red { background: linear-gradient(135deg, #4c0519, #881337); border-color: rgba(244,63,94,.4); }
+    .m-card.red i { background: rgba(255,255,255,.15); color: #fda4af; }
+    .m-card.green i { background: rgba(16,185,129,.2); color: #6ee7b7; }
+    .m-card span { line-height: 1.25; }
+
+    @media (max-width: 860px) {
+      #desktopWrap { display: none; }
+      #mobileWrap { display: block; }
+    }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec"
-    allow="clipboard-read; clipboard-write"
-    allowfullscreen>
-  </iframe>
+  <div id="desktopWrap">
+    <iframe
+      id="desktopFrame"
+      src=""
+      allow="clipboard-read; clipboard-write"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <main id="mobileWrap">
+    <div class="m-head">
+      <div class="m-logo"><i class="fas fa-tower-cell"></i></div>
+      <div>
+        <h1>GraPARI Painan</h1>
+        <p>Portal Aplikasi Mobile (3 Project)</p>
+      </div>
+    </div>
+
+    <div class="m-sec">Project Utama</div>
+    <div class="m-grid">
+      <a class="m-card hero" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec">
+        <i class="fas fa-table-cells-large"></i><span>Buka Portal Lengkap (Sidebar)</span>
+      </a>
+      <a class="m-card red" href="https://graparipainan.github.io/graparipainansecret/?forceLogin=1">
+        <i class="fas fa-trophy"></i><span>Review &amp; Best CS</span>
+      </a>
+      <a class="m-card green" href="https://graparipainan.github.io/KwitansiKasir/">
+        <i class="fas fa-receipt"></i><span>Kwitansi Kasir</span>
+      </a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbyDssJyXA-9riBpzC4-1q9LNw8MkVWkdtjsBuy-4Kz5i-ajYMYNv7hJKZvjCs8xvHwUTw/exec">
+        <i class="fas fa-file-invoice-dollar"></i><span>KKM TL</span>
+      </a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=settings">
+        <i class="fas fa-sliders-h"></i><span>Pengaturan CS</span>
+      </a>
+    </div>
+
+    <div class="m-sec">Akses Cepat Modul Operasional</div>
+    <div class="m-grid">
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=order"><i class="fas fa-list-check"></i><span>Order Manager</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=dailyreport"><i class="fas fa-table"></i><span>Daily Report</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=setoran"><i class="fas fa-money-check-alt"></i><span>Setoran Harian</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=healthy_mobile"><i class="fas fa-heart-pulse"></i><span>Healthy Mobile</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=tnpsmobile"><i class="fas fa-chart-pie"></i><span>tNPS Mobile</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=tnpsfix"><i class="fas fa-broadcast-tower"></i><span>tNPS Fixed</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=fcr"><i class="fas fa-headset"></i><span>FCR Mobile</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=insla_mobile"><i class="fas fa-mobile-alt"></i><span>InSLA Mobile</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=halo"><i class="fas fa-sim-card"></i><span>PSB Halo</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=indihome"><i class="fas fa-wifi"></i><span>IndiHome Order</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=visit"><i class="fas fa-walking"></i><span>Visit Monitor</span></a>
+      <a class="m-card" href="https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec?page=shifting"><i class="fas fa-robot"></i><span>Shift Self-Care</span></a>
+    </div>
+  </main>
+
+  <script>
+    // Hanya muat iframe Apps Script di layar Desktop agar HP tidak berat / blank putih
+    if (window.innerWidth > 860) {
+      document.getElementById('desktopFrame').src =
+        'https://script.google.com/macros/s/AKfycbz_DmLDo66qcm9rA_AoBbAgFU5dl9WyUKAFpXppy-VD7H9YOVUiVPz7bH4WFMykUC35Zw/exec';
+    }
+  </script>
 </body>
 </html>
